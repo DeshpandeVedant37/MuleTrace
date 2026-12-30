@@ -21,13 +21,13 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:5173 and sign in with `analyst@muletrace.demo` / `MuleTrace@2026` (filled in for you in development). API documentation is at http://localhost:8000/docs. The database is created and seeded on first start.
+Open http://localhost:5173 and sign in with `analyst@muletrace.demo` / `MuleTrace@2026` (filled in for you). API documentation is at http://localhost:8000/docs. The database is created and seeded on first start.
 
 Tests: `sh backend/run_tests.sh` (Git Bash), or `python -m pytest` from `backend`. Type check and build: `npm run build` from `frontend`.
 
 ## Host it on Render
 
-`Dockerfile` builds one image that serves the web app and the API together, and `render.yaml` describes the service. In Render choose New > Blueprint, connect this repository and enter a private `MULETRACE_DEMO_PASSWORD` of at least 12 characters. The app refuses to start without one. Sign in as `analyst@muletrace.demo`.
+`Dockerfile` builds one image that serves the web app and the API together, and `render.yaml` describes the service. In Render choose New > Blueprint, connect this repository and enter a private `MULETRACE_DEMO_PASSWORD` of at least 12 characters. The app refuses to start without one. Sign in as `analyst@muletrace.demo`. `render.yaml` sets `MULETRACE_PREFILL_LOGIN=1`, which fills in the login form so anyone with the link can sign in; the password is then public, so do not reuse one. Set it to `0` for a private site.
 
 The free plan has no persistent disk, so investigations, reports and alert decisions are lost on every restart and the demo data is recreated. To keep them, use a paid plan, attach a disk at `/data` and set `MULETRACE_DATA_DIR=/data`. Changing the password variable and restarting replaces the old password and ends existing sessions. Run one instance with one worker. Host synthetic data only.
 

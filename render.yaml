@@ -9,3 +9,6 @@ services:
     envVars:
       - key: MULETRACE_DEMO_PASSWORD
         sync: false
+      # "1" fills in the login form, so anyone with the link can sign in. Use "0" for a private site.
+      - key: MULETRACE_PREFILL_LOGIN
+        value: "1"

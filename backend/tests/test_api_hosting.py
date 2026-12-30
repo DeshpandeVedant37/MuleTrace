@@ -3,7 +3,7 @@ import os
 import subprocess
 import sys
 
-from app import seed
+from app import config, seed
 from app.config import DEMO_EMAIL, DEMO_PASSWORD
 from app.database import SessionLocal
 
@@ -44,3 +44,10 @@ def test_hosted_copy_refuses_the_public_password():
     for bad in ("", "MuleTrace@2026", "short"):
         assert "MULETRACE_DEMO_PASSWORD" in start(bad).stderr
     assert start("a-new-private-password").returncode == 0
+
+
+def test_login_details_are_shared_only_when_prefill_is_on(client, monkeypatch):
+    monkeypatch.setattr(config, "PREFILL_LOGIN", False)
+    assert client.get("/api/auth/demo").json() == {"email": "", "password": ""}
+    monkeypatch.setattr(config, "PREFILL_LOGIN", True)
+    assert client.get("/api/auth/demo").json() == {"email": DEMO_EMAIL, "password": DEMO_PASSWORD}

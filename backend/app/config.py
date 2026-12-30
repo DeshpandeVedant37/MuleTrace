@@ -26,6 +26,8 @@ LOCAL_PASSWORD = "MuleTrace@2026"  # public in the repository, so hosted copies 
 DEMO_PASSWORD = os.getenv("MULETRACE_DEMO_PASSWORD", "").strip() or LOCAL_PASSWORD
 if os.getenv("MULETRACE_HOSTED") == "1" and (DEMO_PASSWORD == LOCAL_PASSWORD or len(DEMO_PASSWORD) < 12):
     raise RuntimeError("Set MULETRACE_DEMO_PASSWORD to a private password of at least 12 characters.")
+# Fill in the login form for visitors. Anyone who can open the site can then sign in.
+PREFILL_LOGIN = os.getenv("MULETRACE_PREFILL_LOGIN", "0" if os.getenv("MULETRACE_HOSTED") == "1" else "1") == "1"
 DEMO_NAME = "Demo Analyst"
 
 # All timestamps are stored as naive India Standard Time and serialised with +05:30.
