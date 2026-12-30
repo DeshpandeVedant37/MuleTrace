@@ -9,7 +9,7 @@ const DOTS: [number, number, number][] = [[330, 150, 8], [330, 300, 8], [330, 45
 export default function Login() {
   const { signIn } = useSession();
   const [email, setEmail] = useState("analyst@muletrace.demo");
-  const [password, setPassword] = useState("MuleTrace@2026");
+  const [password, setPassword] = useState(import.meta.env.DEV ? "MuleTrace@2026" : "");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const submit = async (e: React.FormEvent) => {
@@ -30,7 +30,7 @@ export default function Login() {
         <label className="mb-4 block"><span className="mb-1 block text-[12.5px] text-soft">Password</span><input className="field !h-[40px]" type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} /></label>
         {error && <p role="alert" className="mb-3 text-critical-ink">{error}</p>}
         <button className="btn btn-primary !h-[40px] w-full" disabled={busy}>{busy ? "Signing in…" : "Sign in"}</button>
-        <p className="mt-4 text-[12.5px] text-muted">The demo analyst account is filled in for you. All data in this workspace is synthetic.</p>
+        <p className="mt-4 text-[12.5px] text-muted">{import.meta.env.DEV && "The demo analyst account is filled in for you. "}All data in this workspace is synthetic.</p>
       </motion.form>
     </main>
   );

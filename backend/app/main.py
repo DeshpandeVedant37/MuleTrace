@@ -3,13 +3,13 @@ from __future__ import annotations
 import logging
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
 
-from .config import CORS_ORIGINS
+from .config import CORS_ORIGINS, WEB_DIR
 from .database import SessionLocal
 from .routers import auth, intelligence, network, system, workflow
 from .seed import initialise
@@ -49,3 +49,19 @@ async def unexpected(request: Request, exc: Exception):
 @app.get("/api/health", tags=["system"])
 def health():
     return dict(status="ok")
+
+
+if (WEB_DIR / "index.html").is_file():
+
+    @app.api_route("/{path:path}", methods=["GET", "HEAD"], include_in_schema=False)
+    def web(path: str):
+        """Built files, or index.html for addresses handled by the browser router."""
+        if path == "api" or path.startswith("api/"):
+            raise HTTPException(404, "There is no API endpoint at this address.")
+        file = (WEB_DIR / path).resolve()
+        if path and file.is_relative_to(WEB_DIR) and file.is_file():
+            hashed = path.startswith("assets/")
+            return FileResponse(file, headers={"Cache-Control": "public, max-age=31536000, immutable" if hashed else "no-cache"})
+        if path.startswith("assets/"):
+            raise HTTPException(404, "File not found.")
+        return FileResponse(WEB_DIR / "index.html", headers={"Cache-Control": "no-cache"})

@@ -6,7 +6,14 @@ import tempfile
 
 _dir = tempfile.mkdtemp(prefix="muletrace-test-")
 os.environ["MULETRACE_DATA_DIR"] = _dir
-os.environ.pop("MULETRACE_DATABASE_URL", None)
+for _name in ("MULETRACE_DATABASE_URL", "MULETRACE_DEMO_PASSWORD", "MULETRACE_HOSTED"):
+    os.environ.pop(_name, None)
+_web = os.path.join(_dir, "web")
+os.makedirs(os.path.join(_web, "assets"))
+for _path, _text in (("index.html", "<title>app shell</title>"), ("assets/a.js", "1")):
+    with open(os.path.join(_web, _path), "w") as _f:
+        _f.write(_text)
+os.environ["MULETRACE_WEB_DIR"] = _web
 
 import pytest
 from fastapi.testclient import TestClient

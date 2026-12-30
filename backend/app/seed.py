@@ -9,7 +9,7 @@ from .config import DEMO_EMAIL, DEMO_NAME, DEMO_PASSWORD, REPORT_DIR, now_ist
 from .database import Base, engine
 from .dataset_adapters import CanonicalDataset, SyntheticAdapter
 from .intelligence import pipeline
-from .security import hash_password
+from .security import hash_password, verify_password
 
 KEEP = {"users", "session_tokens"}
 
@@ -42,7 +42,13 @@ def reset_demo(db: Session) -> pipeline.Analysis:
 
 def initialise(db: Session) -> None:
     Base.metadata.create_all(engine)
-    if not db.scalar(select(m.User).where(m.User.email == DEMO_EMAIL)):
+    user = db.scalar(select(m.User).where(m.User.email == DEMO_EMAIL))
+    if user and not verify_password(DEMO_PASSWORD, user.password_hash):
+        # The configured password changed: apply it and end sessions opened with the old one.
+        user.password_hash = hash_password(DEMO_PASSWORD)
+        db.query(m.SessionToken).filter(m.SessionToken.user_id == user.id).delete()
+        db.commit()
+    if user is None:
         db.add(m.User(email=DEMO_EMAIL, name=DEMO_NAME, password_hash=hash_password(DEMO_PASSWORD)))
         db.commit()
     if not db.scalar(select(m.Account.id).limit(1)):

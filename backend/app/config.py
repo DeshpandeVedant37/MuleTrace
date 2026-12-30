@@ -9,6 +9,9 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 DATA_DIR = Path(os.getenv("MULETRACE_DATA_DIR", BASE_DIR / "data"))
 REPORT_DIR = DATA_DIR / "reports"
 
+# The built web app. When this folder exists the API serves it, so one process is enough.
+WEB_DIR = Path(os.getenv("MULETRACE_WEB_DIR", BASE_DIR.parent / "frontend" / "dist")).resolve()
+
 # Swap for a PostgreSQL URL without touching the rest of the code.
 DATABASE_URL = os.getenv("MULETRACE_DATABASE_URL", f"sqlite:///{(DATA_DIR / 'muletrace.db').as_posix()}")
 
@@ -19,7 +22,10 @@ CORS_ORIGINS = os.getenv(
 SESSION_HOURS = int(os.getenv("MULETRACE_SESSION_HOURS", "12"))
 
 DEMO_EMAIL = "analyst@muletrace.demo"
-DEMO_PASSWORD = "MuleTrace@2026"
+LOCAL_PASSWORD = "MuleTrace@2026"  # public in the repository, so hosted copies must not use it
+DEMO_PASSWORD = os.getenv("MULETRACE_DEMO_PASSWORD", "").strip() or LOCAL_PASSWORD
+if os.getenv("MULETRACE_HOSTED") == "1" and (DEMO_PASSWORD == LOCAL_PASSWORD or len(DEMO_PASSWORD) < 12):
+    raise RuntimeError("Set MULETRACE_DEMO_PASSWORD to a private password of at least 12 characters.")
 DEMO_NAME = "Demo Analyst"
 
 # All timestamps are stored as naive India Standard Time and serialised with +05:30.
