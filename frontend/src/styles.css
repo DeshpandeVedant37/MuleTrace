@@ -73,7 +73,7 @@
 
   /* Liquid Glass: blur + saturation, a lit upper rim, a dark hairline outside it and a curved sheen. */
   .glass { position: relative; isolation: isolate; background: var(--glass); border-radius: 18px;
-    backdrop-filter: blur(22px) saturate(1.7) brightness(1.03); -webkit-backdrop-filter: blur(22px) saturate(1.7);
+    backdrop-filter: blur(22px) saturate(1.7) brightness(1.03);
     box-shadow: 0 0 0 1px var(--glass-rim), inset 0 0 0 1px var(--glass-edge), inset 0 1.5px 1px -0.5px var(--glass-shine), inset 0 -10px 18px -14px var(--glass-shine), var(--shadow-glass); }
   .glass::before { content: ""; position: absolute; inset: 1px; border-radius: inherit; z-index: -1; pointer-events: none;
     background: linear-gradient(168deg, var(--glass-shine), transparent 24%, transparent 82%, color-mix(in srgb, var(--glass-shine) 45%, transparent)); opacity: 0.42; }
